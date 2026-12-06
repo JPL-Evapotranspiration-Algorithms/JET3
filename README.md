@@ -25,7 +25,7 @@ NASA Jet Propulsion Laboratory 321E
 If you use the `JET3` Python package in your research or software, please cite it as:
 
 ```text
-Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JPL Evapotranspiration Ensemble Algorithm (Version 3.3.0) [Computer software]. NASA Jet Propulsion Laboratory. [https://github.com/JPL-Evapotranspiration-Algorithms/JET3](https://github.com/JPL-Evapotranspiration-Algorithms/JET3)
+Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JPL Evapotranspiration Ensemble Algorithm (Version 3.3.0) [Computer software]. NASA Jet Propulsion Laboratory. https://github.com/JPL-Evapotranspiration-Algorithms/JET3
 ```
 
 **BibTeX:**
@@ -37,7 +37,7 @@ Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JP
   year         = {2026},
   version      = {3.3.0},
   institution  = {NASA Jet Propulsion Laboratory},
-  url          = {[https://github.com/JPL-Evapotranspiration-Algorithms/JET3](https://github.com/JPL-Evapotranspiration-Algorithms/JET3)}
+  url          = {https://github.com/JPL-Evapotranspiration-Algorithms/JET3}
 }
 ```
 
@@ -204,26 +204,40 @@ Each model brings complementary strengths:
 
 The ensemble median approach reduces model-specific biases and provides more robust estimates than any individual model.
 
-## Validation
+## Validation & Thermal Sensitivity Analysis
 
-The JET ensemble approach has been validated against flux tower measurements from the FLUXNET network as documented in Pierrat et al. (2025) and through the ECOSTRESS mission. The validation demonstrated that the ensemble evapotranspiration estimates:
+`JET3` is benchmarked against quality-controlled eddy covariance flux tower observations from the harmonized ECOSTRESS Collection 2 calibration/validation dataset established by **Pierrat et al. (2025)** across 121 AmeriFlux sites ($N = 1,002$ operational daytime observations filtered to $0^\circ\mathrm{C} \le ST \le 50^\circ\mathrm{C}$ and $\mathrm{NDVI} \ge 0.05$). Following Pierrat et al. (2025), model pattern fidelity is evaluated using ordinary least squares (OLS) linear regression $R^2$ ($= r^2$) alongside total $\mathrm{RMSE}$ ($\mathrm{W\,m^{-2}}$).
 
-- Show strong correlation with flux tower measurements ($R^2 > 0.7$) across most biomes
-- Capture the diurnal and seasonal patterns of evapotranspiration effectively
-- Perform well in water-limited ecosystems where thermal stress indicators are most valuable
-- Benefit from the ensemble approach, with the median estimate generally outperforming individual models
-- Maintain accuracy across a range of spatial scales
+To reproduce the validation metrics and figures below, execute [`notebooks/2026-12-05 JET3 Accuracy vs Sensitivity.ipynb`](notebooks/2026-12-05%20JET3%20Accuracy%20vs%20Sensitivity.ipynb), which exports the three PNG still images to `notebooks/figures/`.
 
-### Performance by Biome
+### Multi-Model Accuracy & Collinearity-Mitigated Sensitivity Summary
 
-The validation results indicate varying performance across different ecosystem types:
+To separate canopy thermal stress responses from background climate covariance ($ST$ vs. $T_a$, and $\mathrm{RH}$ vs. $\mathrm{NDVI}$), global Sobol variance decomposition is performed using the surface–air thermal offset ($dT = ST - T_a$) and residualized humidity ($\mathrm{RH} \mid \mathrm{NDVI}$). Pure thermal variance attribution is isolated via the closed thermal subspace index $S_{\{ST,\,dT\}} = S_1(ST) + S_1(dT) + S_2(ST \times dT)$:
 
-- **Croplands**: Excellent agreement during growing season, capturing irrigation and phenological patterns
-- **Forests**: Good performance in temperate and boreal forests, with some challenges in dense tropical canopies
-- **Grasslands**: Strong performance in both natural and managed grassland systems
-- **Shrublands**: Reliable estimates in semi-arid regions where thermal stress is prevalent
+| ET Model | OLS $R^2$ | RMSE ($\mathrm{W\,m^{-2}}$) | $S_T(ST)$ | $S_T(dT)$ | $S_T(\mathrm{NDVI})$ | Combined Thermal $S_{\{ST,\,dT\}}$ | Dominant Physical Regime |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **JET Ensemble** | **0.60** | **93.0** | 0.21 | 0.48 | 0.42 | **0.49** | **Intermediate thermal + canopy coupling** |
+| **BESS-JPL** | 0.54 | 110.5 | 0.14 | 0.18 | 0.61 | 0.29 | Canopy-dominated |
+| **PM-JPL** | 0.52 | 105.0 | 0.08 | 0.14 | 0.82 | 0.08 | Canopy-dominated |
+| **PT-JPL-SM** | 0.48 | 133.4 | 0.34 | 0.43 | 0.09 | 0.71 | Thermally dominated |
+| **STIC-JPL** | 0.40 | 154.0 | 0.26 | 0.85 | 0.02 | 0.96 | Thermally dominated |
 
-The JET3 ensemble provides reliable ET estimates suitable for water resource management, agricultural monitoring, and ecosystem research applications.
+*Note: `JET Ensemble` is the pixelwise median of the four physical models. Total-order Sobol indices ($S_T$) include higher-order interactions and therefore need not sum to $1.0$.*
+
+### Empirical Flux Validation
+
+![Multi-Model Latent Heat Flux Validation](notebooks/figures/Figure1_LE_Validation.png)
+
+- **Collection 3 Improvement Over Collection 2:** Across $N = 1,002$ AmeriFlux observations, the uncalibrated `JET Ensemble` achieves $R^2 = 0.60$ and $\mathrm{RMSE} = 93.0\,\mathrm{W\,m^{-2}}$, improving over the Collection 2 `JET` benchmark ($R^2 = 0.51$, $\mathrm{RMSE} = 105.6\,\mathrm{W\,m^{-2}}$) by **$+0.09$ in $R^2$** and **$-12.6\,\mathrm{W\,m^{-2}}$ in $\mathrm{RMSE}$**.
+
+### Collinearity-Mitigated Driver Attribution & Thermal-Coupling Trade-Off
+
+![Collinearity-Mitigated Sobol Driver Attribution](notebooks/figures/Figure2_Driver_Attribution.png)
+
+![Combined Thermal Sensitivity vs. Accuracy](notebooks/figures/Figure3_Thermal_Sensitivity_vs_R2.png)
+
+- **Bridging Single-Model Extremes:** Individual `JET3` models polarize into canopy-dominated (`PM-JPL`: $S_{\{ST,\,dT\}} = 0.08$, $R^2 = 0.52$; `BESS-JPL`: $S_{\{ST,\,dT\}} = 0.29$, $R^2 = 0.54$) or thermally dominated (`PT-JPL-SM`: $S_{\{ST,\,dT\}} = 0.71$, $R^2 = 0.48$; `STIC-JPL`: $S_{\{ST,\,dT\}} = 0.96$, $R^2 = 0.40$) regimes.
+- **Optimal Intermediate Coupling:** Combining the four models via their pixelwise median (`JET Ensemble`) lands in an intermediate thermal-coupling regime ($S_{\{ST,\,dT\}} = 0.49$) paired with strong canopy structure constraints ($S_T(\mathrm{NDVI}) = 0.42$), achieving peak predictive accuracy across the ensemble and informing future **EAGLE-TIR** algorithm design.
 
 ## Repository History
 
@@ -295,7 +309,7 @@ We would like to thank Youngryel Ryu for contributing the BESS-JPL model.
 - Mallick, K., Trebs, I., Boegh, E., Giustarini, L., Schlerf, M., Drewry, D.T., Hoffmann, L., von Randow, C., Kruijt, B., Araùjo, A., Saleska, S., Ehleringer, J.R., Domingues, T.F., Ometto, J.P.H.B., Nobre, A.D., de Moraes, O.L.L., Hayek, M., Munger, J.W., Wofsy, S.C. (2016). Canopy-scale biophysical controls of transpiration and evaporation in the Amazon Basin. *Hydrology and Earth System Sciences*, 20, 4237-4264. https://doi.org/10.5194/hess-20-4237-2016
 - Monteith, J.L. (1965). "Evaporation and Environment." *Symposia of the Society for Experimental Biology*, 19, 205-234.
 - Penman, H.L. (1948). "Natural Evaporation from Open Water, Bare Soil and Grass." *Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences*, 193(1032), 120-145. https://doi.org/10.1098/rspa.1948.0037
-- Pierrat, Z., et al. (2025). "Validation of ECOSTRESS Collection 3 Evapotranspiration Products Using FLUXNET Measurements." *Remote Sensing of Environment* (in press).
+- Pierrat, Z., et al. (2025). "Evaluation of ECOSTRESS Collection 2 Evapotranspiration Products: Strengths and Uncertainties for Evapotranspiration Modeling." *Water Resources Research*, 61, e2024WR039404. https://doi.org/10.1029/2024WR039404
 - Purdy, A.J., Fisher, J.B., Goulden, M.L., Colliander, A., Halverson, G., Tu, K., Famiglietti, J.S. (2018). SMAP soil moisture improves global evapotranspiration. *Remote Sensing of Environment*, 219, 1-14. https://doi.org/10.1016/j.rse.2018.09.023
 - Running, S., Mu, Q., Zhao, M., Moreno, A. (2019). MODIS Global Terrestrial Evapotranspiration (ET) Product (MOD16A2/A3 and MOD16A2GF/A3GF). NASA Earth Observing System Data and Information System (EOSDIS) Land Processes Distributed Active Archive Center (LP DAAC). https://doi.org/10.5067/MODIS/MOD16A2.061
 - Ryu, Y., Baldocchi, D.D., Kobayashi, H., van Ingen, C., Li, J., Black, T.A., Beringer, J., van Gorsel, E., Knohl, A., Law, B.E., Roupsard, O. (2011). Integration of MODIS land and atmosphere products with a coupled-process model to estimate gross primary productivity and evapotranspiration from 1 km to global scales. *Global Biogeochemical Cycles*, 25, GB4017. https://doi.org/10.1029/2011GB004053
