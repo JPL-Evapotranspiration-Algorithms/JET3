@@ -275,6 +275,7 @@ Because `JET3` was extracted *after* the initial Collection 3 forward-processing
 | Issue | Severity | Component | Resolution |
 | :--- | :--- | :--- | :--- |
 | **[#26](https://github.com/JPL-Evapotranspiration-Algorithms/JET3/issues/26)** | Enhancement | `JET3/constants.py`, `JET3/JET.py`, `JET3/process_JET_table.py`, `tests/test_regressions.py` | Added `CAP_ESI = True` default alongside opt-in `cap_ESI` and experimental `ECOv004` mode (`ECOv004=True` sets `cap_ESI=False` by default, allowing `ESI_PTJPLSM > 1.0` over saturated and advective surfaces while preserving `[0, 1]` parity in Collection 3) |
+| **[ECOv003-L3T-L4T-JET#92](https://github.com/ECOSTRESS-Collection-3/ECOv003-L3T-L4T-JET/issues/92)** | High | `JET3/JET.py`, `tests/test_regressions.py` | Guarded `AquaSEBS` execution on valid unmasked open-water pixels (`(water_mask == 1) & np.isfinite(ST_C)`) and caught `BlankOutputError` so land-only and cloud-masked water scenes preserve terrestrial ET products |
 
 ### `v3.3.0`
 

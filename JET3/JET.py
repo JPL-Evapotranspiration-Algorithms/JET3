@@ -27,7 +27,7 @@ from STIC_JPL import STIC_JPL
 from FLiESANN import FLiESANN
 from SEBAL_soil_heat_flux import calculate_SEBAL_soil_heat_flux
 from verma_net_radiation import verma_net_radiation, daylight_Rn_integration_verma
-from check_distribution import check_distribution
+from check_distribution import check_distribution, BlankOutputError as CheckDistributionBlankOutputError
 from gedi_canopy_height import load_canopy_height
 
 from .constants import *
@@ -911,72 +911,84 @@ def JET(
     results['H_Wm2'] = H_Wm2
     results['wind_speed_mps'] = wind_speed_mps
 
+    ET_daylight_AquaSEBS_kg = None
     if include_water_surface:
         if wind_speed_mps is None:
             raise MissingOfflineParameter("wind_speed_mps must be provided in offline mode")
 
-        check_distribution(wind_speed_mps, "wind_speed_mps")
-
-        SWnet_Wm2 = SWin_Wm2 * (1 - albedo)
-        check_distribution(SWnet_Wm2, "SWnet_Wm2")
-
-        logger.info("checking input distributions for AquaSEBS")
-        check_distribution(ST_C, "ST_C")
-        check_distribution(emissivity, "emissivity")
-        check_distribution(albedo, "albedo")
-        check_distribution(Ta_C, "Ta_C")
-        check_distribution(RH, "RH")
-        check_distribution(wind_speed_mps, "windspeed_mps")
-        check_distribution(SWnet_Wm2, "SWnet")
-        check_distribution(Rn_Wm2, "Rn_Wm2")
-        check_distribution(SWin_Wm2, "SWin_Wm2")
-
-        logger.info(f"running AquaSEBS")
-
-        timer_aquasebs = TicToc()
-        timer_aquasebs.tic()
-
-        AquaSEBS_results = AquaSEBS(
-            WST_C=ST_C,
-            emissivity=emissivity,
-            albedo=albedo,
-            Ta_C=Ta_C,
-            RH=RH,
-            windspeed_mps=wind_speed_mps,
-            SWnet=SWnet_Wm2,
-            Rn_Wm2=Rn_Wm2,
-            SWin_Wm2=SWin_Wm2,
-            geometry=geometry,
-            time_UTC=time_UTC,
-            water=water_mask,
-            GEOS5FP_connection=GEOS5FP_connection,
-            upscale_to_daylight=True,
-            offline_mode=offline_mode
+        has_valid_water = (
+            water_mask is not None
+            and bool(np.any((np.asarray(water_mask) == 1) & np.isfinite(np.asarray(ST_C))))
         )
 
-        elapsed_time = timer_aquasebs.tocvalue()
-        logger.info(f"completed processing AquaSEBS in {elapsed_time:.2f} seconds")
+        if has_valid_water:
+            try:
+                check_distribution(wind_speed_mps, "wind_speed_mps")
 
-        for key, value in AquaSEBS_results.items():
-            check_distribution(value, key)
+                SWnet_Wm2 = SWin_Wm2 * (1 - albedo)
+                check_distribution(SWnet_Wm2, "SWnet_Wm2")
 
-        LE_AquaSEBS_Wm2 = AquaSEBS_results["LE_Wm2"]
-        check_distribution(LE_AquaSEBS_Wm2, "LE_AquaSEBS_Wm2")
+                logger.info("checking input distributions for AquaSEBS")
+                check_distribution(ST_C, "ST_C")
+                check_distribution(emissivity, "emissivity")
+                check_distribution(albedo, "albedo")
+                check_distribution(Ta_C, "Ta_C")
+                check_distribution(RH, "RH")
+                check_distribution(wind_speed_mps, "windspeed_mps")
+                check_distribution(SWnet_Wm2, "SWnet")
+                check_distribution(Rn_Wm2, "Rn_Wm2")
+                check_distribution(SWin_Wm2, "SWin_Wm2")
 
-        if water_mask is not None:
-            LE_instantaneous_Wm2 = rt.where(water_mask, LE_AquaSEBS_Wm2, LE_instantaneous_Wm2)
-        check_distribution(LE_instantaneous_Wm2, "LE_instantaneous_Wm2")
+                logger.info(f"running AquaSEBS")
 
-        ET_daylight_AquaSEBS_kg = AquaSEBS_results["ET_daylight_kg"]
-        check_distribution(ET_daylight_AquaSEBS_kg, "ET_daylight_AquaSEBS_kg")
+                timer_aquasebs = TicToc()
+                timer_aquasebs.tic()
 
-        # Add AquaSEBS results to output
-        results['LE_AquaSEBS_Wm2'] = LE_AquaSEBS_Wm2
-        results['ET_daylight_AquaSEBS_kg'] = ET_daylight_AquaSEBS_kg
-        results['SWnet_Wm2'] = SWnet_Wm2
+                AquaSEBS_results = AquaSEBS(
+                    WST_C=ST_C,
+                    emissivity=emissivity,
+                    albedo=albedo,
+                    Ta_C=Ta_C,
+                    RH=RH,
+                    windspeed_mps=wind_speed_mps,
+                    SWnet=SWnet_Wm2,
+                    Rn_Wm2=Rn_Wm2,
+                    SWin_Wm2=SWin_Wm2,
+                    geometry=geometry,
+                    time_UTC=time_UTC,
+                    water=water_mask,
+                    GEOS5FP_connection=GEOS5FP_connection,
+                    upscale_to_daylight=True,
+                    offline_mode=offline_mode
+                )
 
-        # Update aggregated LE with water surface values
-        results['LE_instantaneous_Wm2'] = LE_instantaneous_Wm2
+                elapsed_time = timer_aquasebs.tocvalue()
+                logger.info(f"completed processing AquaSEBS in {elapsed_time:.2f} seconds")
+
+                for key, value in AquaSEBS_results.items():
+                    check_distribution(value, key)
+
+                LE_AquaSEBS_Wm2 = AquaSEBS_results["LE_Wm2"]
+                check_distribution(LE_AquaSEBS_Wm2, "LE_AquaSEBS_Wm2")
+
+                LE_instantaneous_Wm2 = rt.where(water_mask, LE_AquaSEBS_Wm2, LE_instantaneous_Wm2)
+                check_distribution(LE_instantaneous_Wm2, "LE_instantaneous_Wm2")
+
+                ET_daylight_AquaSEBS_kg = AquaSEBS_results["ET_daylight_kg"]
+                check_distribution(ET_daylight_AquaSEBS_kg, "ET_daylight_AquaSEBS_kg")
+
+                # Add AquaSEBS results to output
+                results['LE_AquaSEBS_Wm2'] = LE_AquaSEBS_Wm2
+                results['ET_daylight_AquaSEBS_kg'] = ET_daylight_AquaSEBS_kg
+                results['SWnet_Wm2'] = SWnet_Wm2
+
+                # Update aggregated LE with water surface values
+                results['LE_instantaneous_Wm2'] = LE_instantaneous_Wm2
+            except (BlankOutputError, CheckDistributionBlankOutputError, BlankOutput) as e:
+                logger.warning(f"Skipping AquaSEBS open-water merge due to blank water output: {e}")
+                ET_daylight_AquaSEBS_kg = None
+        else:
+            logger.info("No valid unmasked open-water pixels found; skipping AquaSEBS open-water processing")
 
     # Suppress expected RuntimeWarning for all-NaN slices in median calculation
     with warnings.catch_warnings():
@@ -991,7 +1003,7 @@ def JET(
     if isinstance(geometry, RasterGeometry):
         ET_daylight_kg = rt.Raster(ET_daylight_kg, geometry=geometry)
 
-    if include_water_surface and water_mask is not None:
+    if include_water_surface and water_mask is not None and ET_daylight_AquaSEBS_kg is not None:
         # overlay water surface evaporation on top of daylight evapotranspiration aggregate only for masked water pixels
         ET_daylight_kg = rt.where(
             water_mask & ~np.isnan(ET_daylight_AquaSEBS_kg),
