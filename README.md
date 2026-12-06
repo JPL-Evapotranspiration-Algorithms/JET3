@@ -12,15 +12,34 @@ JET3 is part of the [JPL-Evapotranspiration-Algorithms](https://github.com/JPL-E
 
 [Gregory H. Halverson](https://github.com/gregory-halverson-jpl) (they/them)<br>
 [gregory.h.halverson@jpl.nasa.gov](mailto:gregory.h.halverson@jpl.nasa.gov)<br>
-NASA Jet Propulsion Laboratory 329G
+NASA Jet Propulsion Laboratory 321H
 
 Kerry Cawse-Nicholson (she/her)<br>
-NASA Jet Propulsion Laboratory 329G
+NASA Jet Propulsion Laboratory 321H
 
 Madeleine Pascolini-Campbell (she/her)<br>
-NASA Jet Propulsion Laboratory 329F
+NASA Jet Propulsion Laboratory 321E
 
-This package has been developed using open-science practices with New Technology Report (NTR) and open-source license from NASA Jet Propulsion Laboratory. The code is based on algorithms originally developed for the ECOSTRESS mission and refined for broader applications.
+## Citing This Package
+
+If you use the `JET3` Python package in your research or software, please cite it as:
+
+```text
+Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JPL Evapotranspiration Ensemble Algorithm (Version 3.3.0) [Computer software]. NASA Jet Propulsion Laboratory. https://github.com/JPL-Evapotranspiration-Algorithms/JET3
+```
+
+**BibTeX:**
+
+```bibtex
+@software{Halverson_JET3_2026,
+  author       = {Halverson, Gregory H. and Cawse-Nicholson, Kerry and Pascolini-Campbell, Madeleine},
+  title        = {{JET3}: {JPL} Evapotranspiration Ensemble Algorithm},
+  year         = {2026},
+  version      = {3.3.0},
+  institution  = {NASA Jet Propulsion Laboratory},
+  url          = {https://github.com/JPL-Evapotranspiration-Algorithms/JET3}
+}
+```
 
 ## Introduction 
 
@@ -39,6 +58,8 @@ JET3 implements an ensemble approach combining four scientifically-validated mod
 
 The ensemble median provides robust ET estimates with reduced uncertainty compared to individual models.
 
+This package has been developed using open-science practices with New Technology Report (NTR) and open-source license from NASA Jet Propulsion Laboratory. The code is based on algorithms originally developed for the ECOSTRESS mission and refined for broader applications.
+
 ### Required Inputs
 
 JET3 requires the following core input variables:
@@ -48,7 +69,7 @@ JET3 requires the following core input variables:
 - **Albedo**: Surface albedo
 - **Air temperature (Ta_C)**: Near-surface air temperature in Celsius
 - **Relative humidity (RH)**: Near-surface relative humidity (0-1)
-- **Soil moisture (soil_moisture)**: Volumetric soil moisture (m³/m³)
+- **Soil moisture (soil_moisture)**: Volumetric soil moisture ($\text{m}^3/\text{m}^3$)
 - **Geometry (geometry)**: Spatial geometry object for raster or point processing
 - **Time (time_UTC)**: Observation timestamp(s) in UTC
 
@@ -126,32 +147,32 @@ The AquaSEBS model implements the surface energy balance equation specifically a
 
 $$R_n = LE + H + W$$
 
-Where the water heat flux (W) is calculated using the equilibrium temperature model:
+Where the water heat flux ($W$) is calculated using the equilibrium temperature model:
 
-$$W = eta 	imes (T_e - WST)$$
+$$W = \beta \times (T_e - WST)$$
 
 The key parameters include:
-- **Temperature difference**: $T_n = 0.5 	imes (WST - T_d)$ where WST is water surface temperature and $T_d$ is dew point temperature
-- **Evaporation efficiency**: $\eta = 0.35 + 0.015 	imes WST + 0.0012 	imes T_n^2$
-- **Thermal exchange coefficient**: $eta = 4.5 + 0.05 	imes WST + (\eta + 0.47) 	imes S$
-- **Equilibrium temperature**: $T_e = T_d + rac{SW_{net}}{eta}$
+- **Temperature difference**: $T_n = 0.5 \times (WST - T_d)$ where $WST$ is water surface temperature and $T_d$ is dew point temperature
+- **Evaporation efficiency**: $\eta = 0.35 + 0.015 \times WST + 0.0012 \times T_n^2$
+- **Thermal exchange coefficient**: $\beta = 4.5 + 0.05 \times WST + (\eta + 0.47) \times S$
+- **Equilibrium temperature**: $T_e = T_d + \frac{SW_{net}}{\beta}$
 
-Latent heat flux is then calculated using the Priestley-Taylor equation with α = 1.26 for water surfaces:
+Latent heat flux is then calculated using the Priestley-Taylor equation with $\alpha = 1.26$ for water surfaces:
 
-$$LE = lpha 	imes rac{\Delta}{\Delta + \gamma} 	imes (R_n - W)$$
+$$LE = \alpha \times \frac{\Delta}{\Delta + \gamma} \times (R_n - W)$$
 
 #### Validation and Accuracy
 
 The AquaSEBS methodology has been extensively validated against 19 in situ open water evaporation sites worldwide spanning multiple climate zones. Performance metrics include:
 
 **Daily evaporation estimates:**
-- **MODIS-based**: r² = 0.47, RMSE = 1.5 mm/day (41% of mean), Bias = 0.19 mm/day
-- **Landsat-based**: r² = 0.56, RMSE = 1.2 mm/day (38% of mean), Bias = -0.8 mm/day
+- **MODIS-based**: $r^2 = 0.47$, RMSE = 1.5 mm/day (41% of mean), Bias = 0.19 mm/day
+- **Landsat-based**: $r^2 = 0.56$, RMSE = 1.2 mm/day (38% of mean), Bias = -0.8 mm/day
 
 **Instantaneous estimates (controlled for high wind events >7.5 m/s):**
-- **Correlation**: r² = 0.71
-- **RMSE**: 53.7 W/m² (38% of mean)
-- **Bias**: -19.1 W/m² (13% of mean)
+- **Correlation**: $r^2 = 0.71$
+- **RMSE**: 53.7 $\text{W/m}^2$ (38% of mean)
+- **Bias**: -19.1 $\text{W/m}^2$ (13% of mean)
 
 The model demonstrates particular strength in water-limited environments and performs well across spatial scales from 30m (Landsat) to 1km (MODIS) resolution.
 
@@ -162,14 +183,14 @@ Water surface evaporation estimates are included in the `ET_daylight_kg` output 
 The PT-JPL-SM model generates estimates of both actual and potential instantaneous ET. The potential evapotranspiration (PET) estimate represents the maximum expected ET if there were no water stress to plants on the ground. The ratio of the actual ET estimate to the PET estimate forms an index representing the water stress of plants, with zero being fully stressed with no observable ET and one being non-stressed with ET reaching PET.
 
 **Evaporative Stress Index (ESI)**: 
-$$	ext{ESI} = rac{	ext{ET}_{	ext{actual}}}{	ext{PET}}$$
+$$\text{ESI} = \frac{\text{ET}_{\text{actual}}}{\text{PET}}$$
 
 Water Use Efficiency (WUE) relates the amount of carbon that plants are taking in (GPP from BESS-JPL) to the amount of water that plants are releasing (transpiration from PT-JPL-SM):
 
 **Water Use Efficiency (WUE)**:
-$$	ext{WUE} = rac{	ext{GPP}}{	ext{Transpiration}}$$
+$$\text{WUE} = \frac{\text{GPP}}{\text{Transpiration}}$$
 
-WUE is expressed as the ratio of grams of carbon that plants take in to kilograms of water that plants release ($	ext{g C kg}^{-1} 	ext{H}_2	ext{O}$).
+WUE is expressed as the ratio of grams of carbon that plants take in to kilograms of water that plants release ($\text{g C kg}^{-1} \text{H}_2\text{O}$).
 
 ## Theory
 
@@ -183,30 +204,44 @@ Each model brings complementary strengths:
 
 The ensemble median approach reduces model-specific biases and provides more robust estimates than any individual model.
 
-## Validation
+## Validation & Thermal Sensitivity Analysis
 
-The JET ensemble approach has been validated against flux tower measurements from the FLUXNET network as documented in Pierrat et al. (2025) and through the ECOSTRESS mission. The validation demonstrated that the ensemble evapotranspiration estimates:
+`JET3` is benchmarked against quality-controlled eddy covariance flux tower observations from the harmonized ECOSTRESS Collection 2 calibration/validation dataset established by **Pierrat et al. (2025)** across 121 AmeriFlux sites ($N = 1,002$ operational daytime observations filtered to $0^\circ\mathrm{C} \le ST \le 50^\circ\mathrm{C}$ and $\mathrm{NDVI} \ge 0.05$). Following Pierrat et al. (2025), model pattern fidelity is evaluated using ordinary least squares (OLS) linear regression $R^2$ ($= r^2$) alongside total $\mathrm{RMSE}$ ($\mathrm{W\,m^{-2}}$).
 
-- Show strong correlation with flux tower measurements (R² > 0.7) across most biomes
-- Capture the diurnal and seasonal patterns of evapotranspiration effectively
-- Perform well in water-limited ecosystems where thermal stress indicators are most valuable
-- Benefit from the ensemble approach, with the median estimate generally outperforming individual models
-- Maintain accuracy across a range of spatial scales
+To reproduce the validation metrics and figures below, execute [`notebooks/2026-12-05 JET3 Accuracy vs Sensitivity.ipynb`](notebooks/2026-12-05%20JET3%20Accuracy%20vs%20Sensitivity.ipynb), which exports the three PNG still images to `notebooks/figures/`.
 
-### Performance by Biome
+### Multi-Model Accuracy & Collinearity-Mitigated Sensitivity Summary
 
-The validation results indicate varying performance across different ecosystem types:
+To separate canopy thermal stress responses from background climate covariance ($ST$ vs. $T_a$, and $\mathrm{RH}$ vs. $\mathrm{NDVI}$), global Sobol variance decomposition is performed using the surface–air thermal offset ($dT = ST - T_a$) and residualized humidity ($\mathrm{RH} \mid \mathrm{NDVI}$). Pure thermal variance attribution is isolated via the closed thermal subspace index $S_{\{ST,\,dT\}} = S_1(ST) + S_1(dT) + S_2(ST \times dT)$:
 
-- **Croplands**: Excellent agreement during growing season, capturing irrigation and phenological patterns
-- **Forests**: Good performance in temperate and boreal forests, with some challenges in dense tropical canopies
-- **Grasslands**: Strong performance in both natural and managed grassland systems
-- **Shrublands**: Reliable estimates in semi-arid regions where thermal stress is prevalent
+| ET Model | OLS $R^2$ | RMSE ($\mathrm{W\,m^{-2}}$) | $S_T(ST)$ | $S_T(dT)$ | $S_T(\mathrm{NDVI})$ | Combined Thermal $S_{\{ST,\,dT\}}$ | Dominant Physical Regime |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **JET Ensemble** | **0.60** | **93.0** | 0.21 | 0.48 | 0.42 | **0.49** | **Intermediate thermal + canopy coupling** |
+| **BESS-JPL** | 0.54 | 110.5 | 0.14 | 0.18 | 0.61 | 0.29 | Canopy-dominated |
+| **PM-JPL** | 0.52 | 105.0 | 0.08 | 0.14 | 0.82 | 0.08 | Canopy-dominated |
+| **PT-JPL-SM** | 0.48 | 133.4 | 0.34 | 0.43 | 0.09 | 0.71 | Thermally dominated |
+| **STIC-JPL** | 0.40 | 154.0 | 0.26 | 0.85 | 0.02 | 0.96 | Thermally dominated |
 
-The JET3 ensemble provides reliable ET estimates suitable for water resource management, agricultural monitoring, and ecosystem research applications.
+*Note: `JET Ensemble` is the pixelwise median of the four physical models. Total-order Sobol indices ($S_T$) include higher-order interactions and therefore need not sum to $1.0$.*
+
+### Empirical Flux Validation
+
+![Multi-Model Latent Heat Flux Validation](notebooks/figures/Figure1_LE_Validation.png)
+
+- **Collection 3 Improvement Over Collection 2:** Across $N = 1,002$ AmeriFlux observations, the uncalibrated `JET Ensemble` achieves $R^2 = 0.60$ and $\mathrm{RMSE} = 93.0\,\mathrm{W\,m^{-2}}$, improving over the Collection 2 `JET` benchmark ($R^2 = 0.51$, $\mathrm{RMSE} = 105.6\,\mathrm{W\,m^{-2}}$) by **$+0.09$ in $R^2$** and **$-12.6\,\mathrm{W\,m^{-2}}$ in $\mathrm{RMSE}$**.
+
+### Collinearity-Mitigated Driver Attribution & Thermal-Coupling Trade-Off
+
+![Collinearity-Mitigated Sobol Driver Attribution](notebooks/figures/Figure2_Driver_Attribution.png)
+
+![Combined Thermal Sensitivity vs. Accuracy](notebooks/figures/Figure3_Thermal_Sensitivity_vs_R2.png)
+
+- **Bridging Single-Model Extremes:** Individual `JET3` models polarize into canopy-dominated (`PM-JPL`: $S_{\{ST,\,dT\}} = 0.08$, $R^2 = 0.52$; `BESS-JPL`: $S_{\{ST,\,dT\}} = 0.29$, $R^2 = 0.54$) or thermally dominated (`PT-JPL-SM`: $S_{\{ST,\,dT\}} = 0.71$, $R^2 = 0.48$; `STIC-JPL`: $S_{\{ST,\,dT\}} = 0.96$, $R^2 = 0.40$) regimes.
+- **Optimal Intermediate Coupling:** Combining the four models via their pixelwise median (`JET Ensemble`) lands in an intermediate thermal-coupling regime ($S_{\{ST,\,dT\}} = 0.49$) paired with strong canopy structure constraints ($S_T(\mathrm{NDVI}) = 0.42$), achieving peak predictive accuracy across the ensemble and informing future **EAGLE-TIR** algorithm design.
 
 ## Repository History
 
-The `JET3` codebase originated inside [`ECOv003-L3T-L4T-JET`](https://github.com/ECOSTRESS-Collection-3/ECOv003-L3T-L4T-JET) (the ECOSTRESS Collection 3 Product Generating Executable) before being extracted into a standalone, mission-independent library in early 2026 (`v3.0.0` / `v3.0.1` on February 18, 2026), roughly three months after ECOSTRESS Collection 3 entered operational forward processing (`eco-level-2-3-4-application` `v1.7.0` / `v1.7.1`, paired with `ECOv003-L3T-L4T-JET v1.13.0`–`v1.16.0`). For the full chronological narrative and baseline audit, see [`notes/2026-11-20 repository history.md`](notes/2026-11-20%20repository%20history.md) and [`notes/2026-11-20 JET3 Development Plan.md`](notes/2026-11-20%20JET3%20Development%20Plan.md).
+The `JET3` codebase originated inside [`ECOv003-L3T-L4T-JET`](https://github.com/ECOSTRESS-Collection-3/ECOv003-L3T-L4T-JET) (the ECOSTRESS Collection 3 Product Generating Executable) before being extracted into a standalone, mission-independent library in early 2026 (`v3.0.0` / `v3.0.1` on February 18, 2026), roughly three months after ECOSTRESS Collection 3 entered operational forward processing (`eco-level-2-3-4-application` `v1.7.0` / `v1.7.1`, paired with `ECOv003-L3T-L4T-JET v1.13.0`–`v1.16.0`). For the full chronological narrative, root-cause investigation, and `v3.3.0` specification, see [`notes/2026-11-23 development plan.md`](notes/2026-11-23%20development%20plan.md), [`notes/2026-11-23 ECOv003-L3T-L4T-JET solar radiation discrepency.md.md`](notes/2026-11-23%20ECOv003-L3T-L4T-JET%20solar%20radiation%20discrepency.md.md), and [`notes/2026-11-23 JET3 solar radiation issue.md.md`](notes/2026-11-23%20JET3%20solar%20radiation%20issue.md.md).
 
 | Date | `JET3` Version | `ECOv003-L3T-L4T-JET` | Key Constituent Model / Infra Versions | Milestone |
 | :--- | :--- | :--- | :--- | :--- |
@@ -214,25 +249,34 @@ The `JET3` codebase originated inside [`ECOv003-L3T-L4T-JET`](https://github.com
 | **2025-06-24** | *(inline in PGE)* | `v1.1.0` | `ECOv003-exit-codes` | Extracted `sharpen_meteorology_data` & `sharpen_soil_moisture_data`. |
 | **2025-07-28** | *(inline in PGE)* | `v1.6.0` | `BESS-JPL>=1.15.0`, `PTJPLSM>=1.3.0`, `FLiESLUT>=1.0.3` | Wired `GEDI`, `MODISCI`, and `SoilGrids` auxiliary data directories. |
 | **2025-10-01** | *(inline in PGE)* | `v1.10.0` | `AquaSEBS`, `ECOv002-granules~=1.2.1`, `ECOv003-granules~=1.10.0` | Integrated `AquaSEBS` open-water evaporation & dual-collection input. |
-| **2025-11-12** | *(inline in PGE)* | `v1.11.0` | `AquaSEBS~=1.1.0`, `BESS-JPL~=1.20.0`, `FLiESANN~=2.1.0`, `PM-JPL~=1.7.0`, `PTJPLSM~=1.9.0`, `STIC-JPL~=1.4.0` | SI unit naming (`_Wm2`, `_deg`, `_m`), daylight upscaling, ET partitioning. |
+| **2025-11-12** | *(inline in PGE)* | `v1.11.0` | `AquaSEBS~=1.1.0`, `BESS-JPL~=1.20.0`, `FLiESANN~=2.1.0`, `PM-JPL~=1.7.0`, `PTJPLSM~=1.9.0`, `STIC-JPL~=1.4.0` | SI unit naming (`_Wm2`, `_deg`, `_m`), raw `FLiES-ANN` `Rg`, daylight upscaling. |
 | **2025-11-18** | *(inline in PGE)* | `v1.13.0` | Container `v1.7.0` / `v1.7.1`, `L2T-STARS>=1.11.0` | Modularized `JET.py` & `process_JET_table.py`; introduced `verify.py`; entered C3 production. |
 | **2026-01-30** | *(extracted)* | `v1.16.0` | `AquaSEBS~=1.3.0`, `BESS-JPL~=1.28.0`, `FLiESANN~=2.13.0`, `GEOS5FP~=2.19.0`, `PM-JPL~=1.11.0`, `PTJPLSM~=1.10.0`, `STIC-JPL~=1.6.0` | Extracted `JET3` package; locked 11-month C3 reference baseline. |
 | **2026-02-18** | `v3.0.0` / `v3.0.1` | `v1.16.0` | `verma-net-radiation~=1.11.0`, `SEBAL-soil-heat-flux` | Initial standalone `JET3` commit (`ed6a1ef0`) & release with `verify()`. |
 | **2026-04-28** | `v3.1.0` | `v1.16.0` | `scikit-learn`, `statsmodels` | Added OLS calibration/UQ & migrated sharpening procedures into `JET3`. |
 | **2026-11-02** | `v3.1.0` | `v1.18.0` | — | Suomi NPP VIIRS (`VNP43NRT`) decommissioned; JPSS transition begins. |
 | **2026-11-19** | `v3.1.0` | `v1.22.0` | `GEOS5FP~=2.24.0`, `numpy~=2.5.4`, `pandas~=3.1.1`, `rasterio~=1.5.2` | Multi-stage Docker runtime, `argparse` CLI, and smoke tests. |
-| **2026-11-20** | `v3.2.0` | `v1.22.1` | `GEOS5FP>=2.24.0`, `NASADEM`, `gedi-canopy-height` | Resolved `JET3` issues `#14`–`#21` (`wind_speed_mps`, `Td_K`, `elevation_m`, `water_mask` gating, table aliases, package metadata). |
+| **2026-11-20** | `v3.2.0` | `v1.22.1` | `GEOS5FP>=2.24.0`, `NASADEM>=2.2.1`, `gedi-canopy-height` | Resolved `JET3` issues `#14`–`#21` (`wind_speed_mps`, `Td_K`, `elevation_m`, `water_mask` gating, table aliases, package metadata). |
+| **2026-11-23** | `v3.3.0` | `v1.23.0` | `GEOS5FP>=2.27.0` | Resolved `#23`: kept `BIAS_CORRECT_FLIES_ANN = False` default, added opt-in `bias_correct_FLiES_ANN`, pinned `GEOS5FP>=2.27.0` (`vapor_gccm`/`ozone_cm` raster unit fix), and added unit-range guardrails. |
 
 ### Baseline Verification & Output Consistency
 
 Because `JET3` was extracted *after* the initial Collection 3 forward-processing deployment (`eco-level-2-3-4-application` `v1.7.0` / `v1.7.1`), `JET3` has included a built-in verification suite (`JET3/verify.py` and `tests/test_verify.py`) since its initial commit (`ed6a1ef0`, `v3.0.0`).
 
-- **Core Physics & Tabular Ensemble (`JET3.verify()`):** Running `verify()` executes `process_JET_table(..., offline_mode=True)` on the ECOSTRESS Collection 2 Cal-Val input table (`ECOv002-cal-val-JET-inputs.csv`) and checks 22 output variables (`LE_*_Wm2`, `ET_daylight_*_kg`, `ET_daylight_kg`, `ET_uncertainty`, canopy/soil/interception fractions, `Ta_C`, `RH`, `Rn_Wm2`, `SM`, `ESI_PTJPLSM`, `PET_instantaneous_PTJPLSM_Wm2`, `WUE`, and `GPP_inst_g_m2_s`) against the frozen `ECOv002-cal-val-JET-outputs.csv` reference (`rtol=1e-4, atol=1e-7`). Passing `verify()` confirms that core radiative transfer (`FLiES-ANN`, `verma_net_radiation`, `SEBAL_soil_heat_flux`) and terrestrial ensemble calculations (`PT-JPL-SM`, `STIC-JPL`, `PM-JPL`, `BESS-JPL`) have not drifted from the initial Collection 3 deployment baseline when given pre-supplied forcing (`use_calibration=False`).
-- **Gridded & Online Regression Coverage (`v3.2.0`):** Because `verify()` runs `process_JET_table(..., offline_mode=True)` on point geometries (`include_water_surface=False`), `tests/test_regressions.py` provides explicit regression coverage for spatial downscaling (`sharpen_meteorology_data`), dynamic `GEOS-5 FP` / DEM retrieval (`wind_speed_mps`, `elevation_m`), and `AquaSEBS` `water_mask` gating.
+- **Core Physics & Tabular Ensemble (`JET3.verify()`):** Running `verify()` executes `process_JET_table(..., offline_mode=True)` on the ECOSTRESS Collection 2 Cal-Val input table (`ECOv002-cal-val-JET-inputs.csv`) and checks 22 output variables (`LE_*_Wm2`, `ET_daylight_*_kg`, `ET_daylight_kg`, `ET_uncertainty`, canopy/soil/interception fractions, `Ta_C`, `RH`, `Rn_Wm2`, `SM`, `ESI_PTJPLSM`, `PET_instantaneous_PTJPLSM_Wm2`, `WUE`, and `GPP_inst_g_m2_s`) against the frozen `ECOv002-cal-val-JET-outputs.csv` reference (`rtol=1e-4, atol=1e-7`). Passing `verify()` confirms that core radiative transfer (`FLiES-ANN`, `verma_net_radiation`, `SEBAL_soil_heat_flux`) and terrestrial ensemble calculations (`PT-JPL-SM`, `STIC-JPL`, `PM-JPL`, `BESS-JPL`) have not drifted from the initial Collection 3 deployment baseline when given pre-supplied forcing (`use_calibration=False`, `bias_correct_FLiES_ANN=False`).
+- **Gridded & Online Regression Coverage (`v3.2.0`+):** Because `verify()` runs `process_JET_table(..., offline_mode=True)` on point geometries (`include_water_surface=False`), `tests/test_regressions.py` provides explicit regression coverage for spatial downscaling (`sharpen_meteorology_data`), dynamic `GEOS-5 FP` / DEM retrieval (`wind_speed_mps`, `elevation_m`), `AquaSEBS` `water_mask` gating, optional `FLiES-ANN` solar radiation bias correction (`#23`), and physical unit-range warnings (`vapor_gccm`, `ozone_cm`).
 
-## Resolved Issues (`v3.2.0`)
+## Resolved Issues
 
-All eight issues tracked in [`notes/2026-11-20 JET3 Known Issues.md`](notes/2026-11-20%20JET3%20Known%20Issues.md) and on the [GitHub Issue Tracker](https://github.com/JPL-Evapotranspiration-Algorithms/JET3/issues) (`#14`–`#21`) are resolved in `JET3 v3.2.0`:
+### `v3.3.0`
+
+| Issue | Severity | Component | Resolution |
+| :--- | :--- | :--- | :--- |
+| **[#23](https://github.com/JPL-Evapotranspiration-Algorithms/JET3/issues/23)** | High | `JET3/constants.py`, `JET3/JET.py`, `pyproject.toml` | Kept `BIAS_CORRECT_FLIES_ANN = False` as the standalone and Collection 3 operational default, added opt-in `bias_correct_FLiES_ANN` residual bias correction against `GEOS5FP_connection.SWin()` (with border `NaN` gap-filling), pinned `GEOS5FP>=2.27.0` (`vapor_gccm` `/ 10.0` and `ozone_cm` `/ 1000.0` raster unit fix), and added physical unit-range warnings in `JET()` |
+
+### `v3.2.0`
+
+All eight issues tracked on the [GitHub Issue Tracker](https://github.com/JPL-Evapotranspiration-Algorithms/JET3/issues) (`#14`–`#21`) were resolved in `JET3 v3.2.0`:
 
 | Issue | Severity | Component | Resolution |
 | :--- | :--- | :--- | :--- |
@@ -265,7 +309,7 @@ We would like to thank Youngryel Ryu for contributing the BESS-JPL model.
 - Mallick, K., Trebs, I., Boegh, E., Giustarini, L., Schlerf, M., Drewry, D.T., Hoffmann, L., von Randow, C., Kruijt, B., Araùjo, A., Saleska, S., Ehleringer, J.R., Domingues, T.F., Ometto, J.P.H.B., Nobre, A.D., de Moraes, O.L.L., Hayek, M., Munger, J.W., Wofsy, S.C. (2016). Canopy-scale biophysical controls of transpiration and evaporation in the Amazon Basin. *Hydrology and Earth System Sciences*, 20, 4237-4264. https://doi.org/10.5194/hess-20-4237-2016
 - Monteith, J.L. (1965). "Evaporation and Environment." *Symposia of the Society for Experimental Biology*, 19, 205-234.
 - Penman, H.L. (1948). "Natural Evaporation from Open Water, Bare Soil and Grass." *Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences*, 193(1032), 120-145. https://doi.org/10.1098/rspa.1948.0037
-- Pierrat, Z., et al. (2025). "Validation of ECOSTRESS Collection 3 Evapotranspiration Products Using FLUXNET Measurements." *Remote Sensing of Environment* (in press).
+- Pierrat, Z., et al. (2025). "Evaluation of ECOSTRESS Collection 2 Evapotranspiration Products: Strengths and Uncertainties for Evapotranspiration Modeling." *Water Resources Research*, 61, e2024WR039404. https://doi.org/10.1029/2024WR039404
 - Purdy, A.J., Fisher, J.B., Goulden, M.L., Colliander, A., Halverson, G., Tu, K., Famiglietti, J.S. (2018). SMAP soil moisture improves global evapotranspiration. *Remote Sensing of Environment*, 219, 1-14. https://doi.org/10.1016/j.rse.2018.09.023
 - Running, S., Mu, Q., Zhao, M., Moreno, A. (2019). MODIS Global Terrestrial Evapotranspiration (ET) Product (MOD16A2/A3 and MOD16A2GF/A3GF). NASA Earth Observing System Data and Information System (EOSDIS) Land Processes Distributed Active Archive Center (LP DAAC). https://doi.org/10.5067/MODIS/MOD16A2.061
 - Ryu, Y., Baldocchi, D.D., Kobayashi, H., van Ingen, C., Li, J., Black, T.A., Beringer, J., van Gorsel, E., Knohl, A., Law, B.E., Roupsard, O. (2011). Integration of MODIS land and atmosphere products with a coupled-process model to estimate gross primary productivity and evapotranspiration from 1 km to global scales. *Global Biogeochemical Cycles*, 25, GB4017. https://doi.org/10.1029/2011GB004053
