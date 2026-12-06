@@ -206,9 +206,9 @@ The ensemble median approach reduces model-specific biases and provides more rob
 
 ## Validation & Thermal Sensitivity Analysis
 
-`JET3` is benchmarked against quality-controlled eddy covariance flux tower observations from the harmonized ECOSTRESS Collection 2 calibration/validation dataset established by **Pierrat et al. (2025)** across 121 AmeriFlux sites ($N = 1,002$ operational daytime observations filtered to $0\,^\circ\mathrm{C} \le ST \le 50\,^\circ\mathrm{C}$ and $\mathrm{NDVI} \ge 0.05$). Following Pierrat et al. (2025), model pattern fidelity is evaluated using ordinary least squares (OLS) linear regression $R^2$ ($= r^2$) alongside total $\mathrm{RMSE}$ ($\mathrm{W\,m^{-2}}$).
+`JET3` is benchmarked against quality-controlled eddy covariance flux tower observations from the harmonized ECOSTRESS Collection 2 calibration/validation dataset established by **Pierrat et al. (2025)** across 121 AmeriFlux sites ($N = 1,002$ operational daytime observations filtered to $0^\circ\mathrm{C} \le ST \le 50^\circ\mathrm{C}$ and $\mathrm{NDVI} \ge 0.05$). Following Pierrat et al. (2025), model pattern fidelity is evaluated using ordinary least squares (OLS) linear regression $R^2$ ($= r^2$) alongside total $\mathrm{RMSE}$ ($\mathrm{W\,m^{-2}}$).
 
-To reproduce the validation metrics and figures below, execute [`notebooks/2026-12-05 JET3 Accuracy vs Sensitivity.ipynb`](notebooks/2026-12-05%20JET3%20Accuracy%20vs%20Sensitivity.ipynb), which exports the three PNG still images to `figures/`.
+To reproduce the validation metrics and figures below, execute [`notebooks/2026-12-05 JET3 Accuracy vs Sensitivity.ipynb`](notebooks/2026-12-05%20JET3%20Accuracy%20vs%20Sensitivity.ipynb), which exports the three PNG still images to `notebooks/figures/`.
 
 ### Multi-Model Accuracy & Collinearity-Mitigated Sensitivity Summary
 
@@ -226,15 +226,15 @@ To separate canopy thermal stress responses from background climate covariance (
 
 ### Empirical Flux Validation
 
-![Multi-Model Latent Heat Flux Validation](figures/Figure1_LE_Validation.png)
+![Multi-Model Latent Heat Flux Validation](notebooks/figures/Figure1_LE_Validation.png)
 
 - **Collection 3 Improvement Over Collection 2:** Across $N = 1,002$ AmeriFlux observations, the uncalibrated `JET Ensemble` achieves $R^2 = 0.60$ and $\mathrm{RMSE} = 93.0\,\mathrm{W\,m^{-2}}$, improving over the Collection 2 `JET` benchmark ($R^2 = 0.51$, $\mathrm{RMSE} = 105.6\,\mathrm{W\,m^{-2}}$) by **$+0.09$ in $R^2$** and **$-12.6\,\mathrm{W\,m^{-2}}$ in $\mathrm{RMSE}$**.
 
 ### Collinearity-Mitigated Driver Attribution & Thermal-Coupling Trade-Off
 
-![Collinearity-Mitigated Sobol Driver Attribution](figures/Figure2_Driver_Attribution.png)
+![Collinearity-Mitigated Sobol Driver Attribution](notebooks/figures/Figure2_Driver_Attribution.png)
 
-![Combined Thermal Sensitivity vs. Accuracy](figures/Figure3_Thermal_Sensitivity_vs_R2.png)
+![Combined Thermal Sensitivity vs. Accuracy](notebooks/figures/Figure3_Thermal_Sensitivity_vs_R2.png)
 
 - **Bridging Single-Model Extremes:** Individual `JET3` models polarize into canopy-dominated (`PM-JPL`: $S_{\{ST,\,dT\}} = 0.08$, $R^2 = 0.52$; `BESS-JPL`: $S_{\{ST,\,dT\}} = 0.29$, $R^2 = 0.54$) or thermally dominated (`PT-JPL-SM`: $S_{\{ST,\,dT\}} = 0.71$, $R^2 = 0.48$; `STIC-JPL`: $S_{\{ST,\,dT\}} = 0.96$, $R^2 = 0.40$) regimes.
 - **Optimal Intermediate Coupling:** Combining the four models via their pixelwise median (`JET Ensemble`) lands in an intermediate thermal-coupling regime ($S_{\{ST,\,dT\}} = 0.49$) paired with strong canopy structure constraints ($S_T(\mathrm{NDVI}) = 0.42$), achieving peak predictive accuracy across the ensemble and informing future **EAGLE-TIR** algorithm design.
