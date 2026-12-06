@@ -5,6 +5,7 @@ This module provides a function to process input data for the JET (JPL Evapotran
 It prepares the required variables from a pandas DataFrame, handles missing or alternative column names, computes derived variables as needed, and runs the JET ensemble to generate output variables, which are appended to the input DataFrame.
 """
 import logging
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -35,7 +36,9 @@ def process_JET_table(
         offline_mode: bool = False,
         include_water_surface: bool = False,
         generate_UQ: bool = False,
-        use_calibration: bool = False
+        use_calibration: bool = False,
+        cap_ESI: Optional[bool] = None,
+        ECOv004: bool = False
         ) -> DataFrame:
     """
     Processes an input DataFrame to prepare all required variables for the JET model ensemble,
@@ -227,7 +230,9 @@ def process_JET_table(
         offline_mode=offline_mode,
         include_water_surface=include_water_surface,
         generate_UQ=generate_UQ,
-        use_calibration=use_calibration
+        use_calibration=use_calibration,
+        cap_ESI=cap_ESI,
+        ECOv004=ECOv004
     )
 
     output_df = input_df.copy()

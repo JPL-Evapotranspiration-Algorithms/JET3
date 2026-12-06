@@ -9,7 +9,7 @@ import logging
 import posixpath
 import warnings
 from datetime import datetime
-from typing import Union, Dict
+from typing import Union, Dict, Optional
 
 import numpy as np
 import rasters as rt
@@ -109,7 +109,9 @@ def JET(
         use_calibration: bool = False,
         sharpen_soil_moisture: bool = SHARPEN_SOIL_MOISTURE,
         sharpen_meteorology: bool = SHARPEN_METEOROLOGY,
-        bias_correct_FLiES_ANN: bool = BIAS_CORRECT_FLIES_ANN) -> Dict[str, Union[Raster, np.ndarray]]:
+        bias_correct_FLiES_ANN: bool = BIAS_CORRECT_FLIES_ANN,
+        cap_ESI: Optional[bool] = None,
+        ECOv004: bool = False) -> Dict[str, Union[Raster, np.ndarray]]:
     """
     Main science function for JET (JPL Evapotranspiration Ensemble).
 
@@ -124,6 +126,9 @@ def JET(
     Raises:
         BlankOutput: If critical output variables are all NaN or zero
     """
+    if cap_ESI is None:
+        cap_ESI = False if ECOv004 else CAP_ESI
+
     # Initialize empty results dictionary to be populated throughout the workflow
     results = {}
 
@@ -820,7 +825,8 @@ def JET(
     check_distribution(PET_instantaneous_PTJPLSM_Wm2, "PET_instantaneous_PTJPLSM_Wm2")
 
     with np.errstate(divide='ignore', invalid='ignore'):
-        ESI_PTJPLSM = rt.clip(LE_PTJPLSM_Wm2 / PET_instantaneous_PTJPLSM_Wm2, 0, 1)
+        ESI_upper_bound = 1 if cap_ESI else None
+        ESI_PTJPLSM = rt.clip(LE_PTJPLSM_Wm2 / PET_instantaneous_PTJPLSM_Wm2, 0, ESI_upper_bound)
 
     if water_mask is not None:
         ESI_PTJPLSM = rt.where(water_mask, np.nan, ESI_PTJPLSM)

@@ -25,7 +25,7 @@ NASA Jet Propulsion Laboratory 321E
 If you use the `JET3` Python package in your research or software, please cite it as:
 
 ```text
-Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JPL Evapotranspiration Ensemble Algorithm (Version 3.3.0) [Computer software]. NASA Jet Propulsion Laboratory. https://github.com/JPL-Evapotranspiration-Algorithms/JET3
+Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JPL Evapotranspiration Ensemble Algorithm (Version 3.4.0) [Computer software]. NASA Jet Propulsion Laboratory. https://github.com/JPL-Evapotranspiration-Algorithms/JET3
 ```
 
 **BibTeX:**
@@ -35,7 +35,7 @@ Halverson, G. H., Cawse-Nicholson, K., & Pascolini-Campbell, M. (2026). JET3: JP
   author       = {Halverson, Gregory H. and Cawse-Nicholson, Kerry and Pascolini-Campbell, Madeleine},
   title        = {{JET3}: {JPL} Evapotranspiration Ensemble Algorithm},
   year         = {2026},
-  version      = {3.3.0},
+  version      = {3.4.0},
   institution  = {NASA Jet Propulsion Laboratory},
   url          = {https://github.com/JPL-Evapotranspiration-Algorithms/JET3}
 }
@@ -185,6 +185,8 @@ The PT-JPL-SM model generates estimates of both actual and potential instantaneo
 **Evaporative Stress Index (ESI)**: 
 $$\text{ESI} = \frac{\text{ET}_{\text{actual}}}{\text{PET}}$$
 
+By default (`cap_ESI=True` when `ECOv004=False`), `ESI_PTJPLSM` is clipped to `[0, 1]` to preserve exact parity with ECOSTRESS Collection 3 granules. Setting `cap_ESI=False` or enabling experimental Collection 4 mode (`ECOv004=True`) removes the upper cap (`[0, None)`), allowing $\text{ESI} > 1.0$ over saturated wetlands, inundated floodplains, and advective irrigated surfaces where actual ET exceeds equilibrium Priestley–Taylor PET ($\alpha = 1.26$).
+
 Water Use Efficiency (WUE) relates the amount of carbon that plants are taking in (GPP from BESS-JPL) to the amount of water that plants are releasing (transpiration from PT-JPL-SM):
 
 **Water Use Efficiency (WUE)**:
@@ -267,6 +269,12 @@ Because `JET3` was extracted *after* the initial Collection 3 forward-processing
 - **Gridded & Online Regression Coverage (`v3.2.0`+):** Because `verify()` runs `process_JET_table(..., offline_mode=True)` on point geometries (`include_water_surface=False`), `tests/test_regressions.py` provides explicit regression coverage for spatial downscaling (`sharpen_meteorology_data`), dynamic `GEOS-5 FP` / DEM retrieval (`wind_speed_mps`, `elevation_m`), `AquaSEBS` `water_mask` gating, optional `FLiES-ANN` solar radiation bias correction (`#23`), and physical unit-range warnings (`vapor_gccm`, `ozone_cm`).
 
 ## Resolved Issues
+
+### `v3.4.0`
+
+| Issue | Severity | Component | Resolution |
+| :--- | :--- | :--- | :--- |
+| **[#26](https://github.com/JPL-Evapotranspiration-Algorithms/JET3/issues/26)** | Enhancement | `JET3/constants.py`, `JET3/JET.py`, `JET3/process_JET_table.py`, `tests/test_regressions.py` | Added `CAP_ESI = True` default alongside opt-in `cap_ESI` and experimental `ECOv004` mode (`ECOv004=True` sets `cap_ESI=False` by default, allowing `ESI_PTJPLSM > 1.0` over saturated and advective surfaces while preserving `[0, 1]` parity in Collection 3) |
 
 ### `v3.3.0`
 
